@@ -27,10 +27,11 @@ function commitData(next) {
     localStorage.setItem(key, JSON.stringify(next));
   } catch (error) {
     alert('端末に保存できませんでした。');
-    return;
+    return false;
   }
   d = next;
   show(page);
+  return true;
 }
 
 function saveReport() {
