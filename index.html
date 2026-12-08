@@ -72,10 +72,13 @@ async function importReportFile(input) {
 function importReports(raw = $('report-json').value) {
   let result;
   try { result = mergeReports(d.reports ?? [], raw); }
-  catch(e) { return alert('取り込み失敗：' + e.message); }
+  catch(e) { alert('取り込み失敗：' + e.message); return {status:'invalid'}; }
   const message = '新規 ' + result.added + '件 / 重複 ' + result.duplicates + '件 / 上書きせず除外 ' + result.conflicts + '件';
-  if (!result.added) return alert(message);
-  if (confirm(message + '。保存しますか？')) commitData({...d, reports:result.reports});
+  const counts = {added:result.added, duplicates:result.duplicates, conflicts:result.conflicts};
+  if (!result.added) { alert(message); return {status:'unchanged', ...counts}; }
+  if (!confirm(message + '。保存しますか？')) return {status:'cancelled', ...counts};
+  if (!commitData({...d, reports:result.reports})) return {status:'save_failed', ...counts};
+  return {status:'saved', ...counts};
 }
 
 async function restore(el) {
