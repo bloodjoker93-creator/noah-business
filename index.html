@@ -7,14 +7,18 @@ if (p === 'reports') {
   const reports = [...(d.reports ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   h = `<section><h2>朝の業務報告</h2><p class="muted">ChatGPTの報告をコピーして貼り付けます。自動取り込みはありません。</p>
     <label>報告日<input type="date" id="report-date" value="${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })}"></label>
-    <label>報告本文<textarea id="report-text" rows="6" placeholder="ChatGPTの報告を貼り付け"></textarea></label>
-    <button onclick="saveReport()">保存</button></section><section><h2>報告JSON取り込み</h2><p class="muted">AIが生成した報告JSONを貼り付けて一括保存できます。既存の報告は上書きしません。自動通信は未接続です。</p><textarea id="report-json" rows="5" placeholder='{"reports":[{"date":"2026-12-08","text":"報告本文"}]}'></textarea><button onclick="importReports()">取り込む</button><label>報告JSONファイルから取り込む<input type="file" accept=".json,application/json" onchange="importReportFile(this)"></label><p class="muted">ファイルは端末内で読み込み、外部へ送信しません。</p></section><h2>報告履歴</h2>`;
-  h += reports.length ? reports.map(report => `<details><summary>${esc(report.date)}</summary>
+    <label>事業<select id="report-business"><option value="">未分類（旧形式）</option><option value="coconala">ココナラ</option><option value="booth">BOOTH</option><option value="kindle">Kindle</option><option value="note">note</option><option value="development">開発</option></select></label><label>報告本文<textarea id="report-text" rows="6" placeholder="ChatGPTの報告を貼り付け"></textarea></label>
+    <button onclick="saveReport()">保存</button></section><section><h2>報告JSON取り込み</h2><p class="muted">AIが生成した報告JSONを貼り付けて一括保存できます。既存の報告は上書きしません。自動通信は未接続です。</p><textarea id="report-json" rows="5" placeholder='{"reports":[{"date":"2026-12-08","business":"coconala","text":"報告本文"}]}'></textarea><button onclick="importReports()">取り込む</button><label>報告JSONファイルから取り込む<input type="file" accept=".json,application/json" onchange="importReportFile(this)"></label><p class="muted">ファイルは端末内で読み込み、外部へ送信しません。</p></section><h2>報告履歴</h2>`;
+  h += reports.length ? reports.map(report => `<details><summary>${esc(report.date)} / ${esc(report.business || "未分類")}</summary>
     <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(report.text)}</div></details>`).join('')
     : '<p>保存した報告はありません。</p>';
 }
 if(p==='settings')h=`<section><h2>目標設定</h2><label>月間売上目標<input id=g type=number min=1 value=${d.goal}></label><label>出品数目標<input id=cg type=number min=1 value=${d.countGoal}></label><button onclick="if(+$('g').value>0&&+$('cg').value>0){d.goal=+$('g').value;d.countGoal=+$('cg').value;save()}">保存</button></section><section><h2>バックアップ</h2><button onclick="backup()">JSONを書き出す</button><label>復元<input type=file accept=".json,application/json" onchange="restore(this)"></label><p>データはブラウザ内に保存。クラウド同期なし。定期的にバックアップしてください。</p></section>`;$('main').innerHTML=h}
-function edit(id){let x=d.products.find(x=>x.id===id);$('pid').value=id;$('pn').value=x.name;$('pg').value=x.genre;$('pp').value=x.price;$('ps').value=x.status;$('pn').scrollIntoView()}function addProduct(){let name=$('pn').value.trim(),price=+$('pp').value;if(!name||!$('pp').value||price<0)return alert('商品名と価格を入力してください');let id=+$('pid').value||Date.now();d.products=d.products.filter(x=>x.id!==id);d.products.push({id,name,price,genre:$('pg').value,status:$('ps').value});save()}function removeProduct(id){if(confirm('商品を削除しますか？')){d.products=d.products.filter(x=>x.id!==id);save()}}function addSale(){let x=d.products.find(x=>x.id===+$('sp').value),amount=+$('sa').value,fee=+$('sf').value,cost=+$('sc').value,date=$('sd').value;if(!x||!date||!$('sa').value||[amount,fee,cost].some(n=>n<0))return alert('入力を確認してください');d.sales.push({id:Date.now(),name:x.name,date,amount,fee,cost});save()}async function copyTasks(){let t=d.tasks.filter(x=>!x.done).map(x=>x.text).join('\n');try{await navigator.clipboard.writeText(t);alert('コピーしました')}catch(e){prompt('以下をコピーしてください',t)}}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='noah-backup.json';a.click()}function validReport(report) {
+function edit(id){let x=d.products.find(x=>x.id===id);$('pid').value=id;$('pn').value=x.name;$('pg').value=x.genre;$('pp').value=x.price;$('ps').value=x.status;$('pn').scrollIntoView()}function addProduct(){let name=$('pn').value.trim(),price=+$('pp').value;if(!name||!$('pp').value||price<0)return alert('商品名と価格を入力してください');let id=+$('pid').value||Date.now();d.products=d.products.filter(x=>x.id!==id);d.products.push({id,name,price,genre:$('pg').value,status:$('ps').value});save()}function removeProduct(id){if(confirm('商品を削除しますか？')){d.products=d.products.filter(x=>x.id!==id);save()}}function addSale(){let x=d.products.find(x=>x.id===+$('sp').value),amount=+$('sa').value,fee=+$('sf').value,cost=+$('sc').value,date=$('sd').value;if(!x||!date||!$('sa').value||[amount,fee,cost].some(n=>n<0))return alert('入力を確認してください');d.sales.push({id:Date.now(),name:x.name,date,amount,fee,cost});save()}async function copyTasks(){let t=d.tasks.filter(x=>!x.done).map(x=>x.text).join('\n');try{await navigator.clipboard.writeText(t);alert('コピーしました')}catch(e){prompt('以下をコピーしてください',t)}}function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download='noah-backup.json';a.click()}function reportKey(report) {
+  return JSON.stringify([report.date, report.business || '']);
+}
+function validReport(report) {
+  if (report?.business !== undefined && !['coconala','booth','kindle','note','development'].includes(report.business)) return false;
   if (typeof report?.date !== 'string' || typeof report.text !== 'string' ||
       !report.text.trim() || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(report.date) ||
       report.date.startsWith('0000-')) return false;
@@ -36,12 +40,14 @@ function commitData(next) {
 
 function saveReport() {
   const report = { date: $('report-date').value, text: $('report-text').value };
+  const business = $('report-business').value;
+  if (business) report.business = business;
   if (!validReport(report)) return alert('報告日と本文を入力してください。');
-  const reports = new Map((d.reports ?? []).map(item => [item.date, item]));
-  const current = reports.get(report.date);
+  const reports = new Map((d.reports ?? []).map(item => [reportKey(item), item]));
+  const current = reports.get(reportKey(report));
   if (current && current.text !== report.text &&
       !confirm(report.date + ' の報告を上書きしますか？')) return;
-  reports.set(report.date, report);
+  reports.set(reportKey(report), report);
   commitData({ ...d, reports: [...reports.values()] });
 }
 
@@ -50,11 +56,13 @@ function mergeReports(existing, raw) {
   if (typeof raw !== 'string' || raw.length > 500000) throw Error('報告データが大きすぎます');
   const payload = JSON.parse(raw);
   if (!Array.isArray(payload?.reports) || !payload.reports.length || payload.reports.length > 366 || !payload.reports.every(validReport)) throw Error('報告JSONの形式が正しくありません');
-  const map = new Map(existing.map(item => [item.date, item]));
+  const map = new Map(existing.map(item => [reportKey(item), item]));
   let added = 0, duplicates = 0, conflicts = 0;
-  for (const {date, text} of payload.reports) {
-    if (map.has(date)) { if (map.get(date).text === text) duplicates++; else conflicts++; continue; }
-    map.set(date, {date, text}); added++;
+  for (const {date, text, business} of payload.reports) {
+    const report = business === undefined ? {date, text} : {date, text, business};
+    const id = reportKey(report);
+    if (map.has(id)) { if (map.get(id).text === text) duplicates++; else conflicts++; continue; }
+    map.set(id, report); added++;
   }
   return {reports:[...map.values()], added, duplicates, conflicts};
 }
@@ -95,7 +103,9 @@ async function restore(el) {
         !Array.isArray(next.tasks) || !next.tasks.every(x => Number.isSafeInteger(x?.id))) throw Error();
     if (Object.prototype.hasOwnProperty.call(next, 'reports')) {
       if (!Array.isArray(next.reports) || !next.reports.every(validReport)) throw Error();
-      next.reports = [...new Map(next.reports.map(({ date, text }) => [date, { date, text }])).values()];
+      const ids = next.reports.map(reportKey);
+      if (new Set(ids).size !== ids.length) throw Error();
+      next.reports = next.reports.map(({date, text, business}) => business === undefined ? {date, text} : {date, text, business});
     }
   } catch (error) {
     alert('バックアップ形式が正しくありません');
