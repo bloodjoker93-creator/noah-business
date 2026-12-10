@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const source=html.slice(html.indexOf('function validReport('),html.indexOf('async function restore('));
+const source=html.slice(html.indexOf('function reportKey('),html.indexOf('async function restore('));
 function setup({accept=true,fail=false}={}){
  const initial={reports:[{date:'2026-12-01',text:'original'}],products:[{id:1}],sales:[],tasks:[{id:2}]};
  let stored=JSON.stringify(initial),writes=0;
