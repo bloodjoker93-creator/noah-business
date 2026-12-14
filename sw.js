@@ -1,4 +1,4 @@
-const C = 'noah-business-v3-reports';
+const C = 'noah-business-v3.1.2-reports';
 const A = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
