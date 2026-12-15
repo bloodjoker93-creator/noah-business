@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+new vm.Script(script);
+const nodes=new Map();
+const ctx=vm.createContext({URL,document:{getElementById(id){if(!nodes.has(id))nodes.set(id,{value:'',replaceChildren(){}});return nodes.get(id)}},localStorage:{getItem(){return null}}});
+vm.runInContext(script,ctx);
+vm.runInContext('runLinkChecks()',ctx);
+assert.equal(nodes.get('testResult').textContent,'URL判定 10件成功');
+assert.equal(vm.runInContext('expected({reward:1000,rate:80})',ctx),800);
+assert.equal(vm.runInContext("validDate('2026-02-30')",ctx),false);
+assert.equal(vm.runInContext('validRows([])',ctx),true);
+console.log('URL 10 cases, expected reward, date, empty backup: PASS');
