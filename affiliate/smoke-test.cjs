@@ -12,3 +12,10 @@ assert.equal(vm.runInContext('expected({reward:1000,rate:80})',ctx),800);
 assert.equal(vm.runInContext("validDate('2026-02-30')",ctx),false);
 assert.equal(vm.runInContext('validRows([])',ctx),true);
 console.log('URL 10 cases, expected reward, date, empty backup: PASS');
+
+assert.deepEqual(Array.from(vm.runInContext('readinessChecks()',ctx)),[]);
+assert.deepEqual(Array.from(vm.runInContext('metricChecks()',ctx)),[]);
+assert.equal(vm.runInContext("addDisclosure('本文')",ctx),'【広告・PR】\n本文');
+assert.equal(vm.runInContext("addDisclosure('【広告・PR】\\n本文')",ctx),'【広告・PR】\n本文');
+assert.equal(vm.runInContext("inspectEdited('【広告・PR】\\n要確認').length",ctx),1);
+console.log('Readiness, metrics and editorial regression checks: PASS');
