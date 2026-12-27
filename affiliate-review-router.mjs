@@ -8,7 +8,8 @@ export function reviewAffiliate(d) {
  if(!d || typeof d!=='object') return {ready:false,errors,automaticPosting:false};
  const platform=String(d.platform||'').trim().toLowerCase();
  const names={instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok',x:'X',threads:'Threads',pinterest:'Pinterest',note:'note'};
- const reviewers={a8:()=>reviewA8Publication({...d,platform:names[platform]}),moshimo:()=>reviewMoshimo(d),accesstrade:()=>reviewAccesstrade({...d,platform})};
+ const rakuten=()=>{const e=[]; if(d.channel==='public-social'&&!['instagram','x','youtube','room','tiktok','pinterest','lemon8','facebook','threads','moflog'].includes(platform)) e.push('楽天認定SNS確認'); for(const k of ['privateMessage','replyOrComment','requestedReshare','selfOrRelatedPurchase','paidPromotion']) if(d[k]!==false)e.push(k+' の確認'); if(d.officialLinkVerified!==true)e.push('楽天公式リンク確認'); return e;};
+ const reviewers={rakuten,a8:()=>reviewA8Publication({...d,platform:names[platform]}),moshimo:()=>reviewMoshimo(d),accesstrade:()=>reviewAccesstrade({...d,platform})};
  if(Object.hasOwn(reviewers,d.network)) errors.push(...reviewers[d.network]());
  else errors.push('ASP個別審査未統合');
  for(const k of ['spam','fakeConversion','fabricatedExperience','fabricatedEarnings']) if(d[k]!==false) errors.push(k+' の確認');
