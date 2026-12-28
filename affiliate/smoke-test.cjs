@@ -19,3 +19,8 @@ assert.equal(vm.runInContext("addDisclosure('本文')",ctx),'【広告・PR】\n
 assert.equal(vm.runInContext("addDisclosure('【広告・PR】\\n本文')",ctx),'【広告・PR】\n本文');
 assert.equal(vm.runInContext("inspectEdited('【広告・PR】\\n要確認').length",ctx),1);
 console.log('Readiness, metrics and editorial regression checks: PASS');
+
+// CI entry point: also run the six-network review-router regression tests.
+const {execFileSync}=require('node:child_process');
+execFileSync(process.execPath,['--test',__dirname+'/../affiliate-review-router.test.mjs'],{stdio:'inherit'});
+console.log('Affiliate review router regression tests: PASS');
