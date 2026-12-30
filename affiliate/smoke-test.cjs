@@ -24,3 +24,6 @@ console.log('Readiness, metrics and editorial regression checks: PASS');
 const {execFileSync}=require('node:child_process');
 execFileSync(process.execPath,['--test',__dirname+'/../affiliate-review-router.test.mjs'],{stdio:'inherit'});
 console.log('Affiliate review router regression tests: PASS');
+
+// Candidate scoring and editorial approval regression tests.
+execFileSync(process.execPath,["--test",__dirname+"/planning.test.cjs"],{stdio:"inherit"});
